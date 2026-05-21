@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>专利交底书生成工具</title>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      padding: 40px;
+    }
+    h1 {
+      font-size: 26px;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin: 28px 0 16px;
+      padding-left: 12px;
+      border-left: 4px solid #4a90d9;
+    }
+    .form-row {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      color: #2c3e50;
+      margin-bottom: 6px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #888;
+      font-weight: 400;
+      margin-left: 4px;
+    }
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #4a90d9;
+    }
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    textarea.short { min-height: 60px; }
+    textarea.long { min-height: 140px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 600px) {
+      .two-col, .three-col { grid-template-columns: 1fr; }
+      .container { padding: 24px; }
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid #eee;
+    }
+    button {
+      padding: 12px 32px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #4a90d9;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #357abd;
+    }
+    .btn-secondary {
+      background: #e8f4fd;
+      color: #4a90d9;
+    }
+    .btn-secondary:hover {
+      background: #d0e8f7;
+    }
+    .progress {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+      color: #4a90d9;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📋 专利交底书生成工具</h1>
+    <p class="subtitle">请填写以下信息，系统将自动生成标准格式的专利交底书（.docx）</p>
+
+    <!-- 基本信息 -->
+    <div class="section-title">一、基本信息</div>
+
+    <div class="form-row">
+      <label>案件名称<span class="hint">例如：一种基于XXX的YYY方法及系统</span></label>
+      <input type="text" id="caseName" placeholder="一种...方法及系统">
+    </div>
+
+    <div class="two-col">
+      <div class="form-row">
+        <label>专利类型</label>
+        <select id="patentType">
+          <option value="发明">发明</option>
+          <option value="实用新型">实用新型</option>
+          <option value="外观设计">外观设计</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>技术主题<span class="hint">一句话概括技术领域</span></label>
+        <input type="text" id="techTheme" placeholder="例如：多模态检索排序">
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="form-row">
+        <label>联系人姓名</label>
+        <input type="text" id="contactName" placeholder="">
+      </div>
+      <div class="form-row">
+        <label>联系电话</label>
+        <input type="text" id="contactPhone" placeholder="">
+      </div>
+      <div class="form-row">
+        <label>联系邮箱</label>
+        <input type="text" id="contactEmail" placeholder="">
+      </div>
+    </div>
+
+    <!-- 现有技术 -->
+    <div class="section-title">二、现有技术及存在的问题</div>
+
+    <div class="form-row">
+      <label>相关技术背景<span class="hint">简述本发明所属技术领域的现状</span></label>
+      <textarea id="techBackground" class="long" placeholder="描述该技术领域的当前发展状况、主要技术路线...
+"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>现有技术方案<span class="hint">描述与本发明最相近的已有技术</span></label>
+      <textarea id="priorArt" class="long" placeholder="列举1-3项现有技术（可以是专利、论文或产品），说明其技术方案...
+"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>现有技术存在的缺点<span class="hint">具体说明现有技术有哪些不足</span></label>
+      <textarea id="priorArtDefects" class="long" placeholder="逐条列出现有技术的缺陷或不足，如效率低、精度差、成本高...
+"></textarea>
+    </div>
+
+    <!-- 本发明 -->
+    <div class="section-title">三、本发明技术方案</div>
+
+    <div class="form-row">
+      <label>要解决的技术问题<span class="hint">针对现有技术缺点，本发明要解决什么问题</span></label>
+      <textarea id="problemToSolve" class="short" placeholder=""></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>技术方案详细描述<span class="hint">核心部分：完整描述本发明的技术方案，使本领域技术人员可实施</span></label>
+      <textarea id="techSolution" class="long" placeholder="详细阐述技术方案的各个组成部分、连接关系、工作原理...
+建议从系统整体架构开始，逐步细化到各模块的功能和交互。
+"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>关键技术参数<span class="hint">涉及的具体参数、阈值、范围等</span></label>
+      <textarea id="keyParams" class="short" placeholder="例如：阈值设置为0.85，采样频率不低于1kHz，缓存大小为256MB...
+"></textarea>
+    </div>
+
+    <!-- 优点 -->
+    <div class="section-title">四、与现有技术相比的优点</div>
+
+    <div class="form-row">
+      <label>技术优势<span class="hint">逐条列出本发明相比现有技术的优势</span></label>
+      <textarea id="advantages" class="long" placeholder="1. 效率提升：...
+2. 精度改善：...
+3. 成本降低：...
+"></textarea>
+    </div>
+
+    <!-- 保护点 -->
+    <div class="section-title">五、技术关键点和欲保护点</div>
+
+    <div class="form-row">
+      <label>技术关键点<span class="hint">本发明中不可替代的核心技术</span></label>
+      <textarea id="keyPoints" class="long" placeholder="描述本发明的技术关键点，即区别于现有技术的核心创新所在...
+"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>欲保护的技术点<span class="hint">希望在专利中重点保护的技术特征</span></label>
+      <textarea id="protectionPoints" class="long" placeholder="列出希望获得保护的技术特征，建议分层次：
+- 核心保护点（必须）：...
+- 重要保护点（优选）：...
+- 一般保护点（扩展）：...
+"></textarea>
+    </div>
+
+    <!-- 实施例 -->
+    <div class="section-title">六、实施例与技术效果</div>
+
+    <div class="form-row">
+      <label>具体实施方式<span class="hint">给出至少一个具体实施例，说明如何实施本发明</span></label>
+      <textarea id="embodiment" class="long" placeholder="描述一个具体的实施场景，包括：
+- 实施环境/条件
+- 各步骤的详细操作
+- 中间结果示例
+"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>预期技术效果<span class="hint">实施后可达到的技术效果</span></label>
+      <textarea id="techEffects" class="short" placeholder="例如：准确率提升至99.2%，处理速度提高3倍，资源消耗降低40%...
+"></textarea>
+    </div>
+
+    <!-- 附图 -->
+    <div class="section-title">七、附图说明（可选）</div>
+
+    <div class="form-row">
+      <label>附图说明<span class="hint">如果有框图、流程图等，描述各附图内容</span></label>
+      <textarea id="figures" class="short" placeholder="图1：系统整体架构图
+图2：模块A的处理流程图
+图3：数据交互时序图
+"></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="fillDemo()">填入示例数据</button>
+      <button class="btn-primary" onclick="generateDocx()">生成专利交底书 (.docx)</button>
+    </div>
+
+    <div class="progress" id="progress">正在生成文档，请稍候...</div>
+  </div>
+
+  <script>
+    function fillDemo() {
+      document.getElementById('caseName').value = '一种基于深度学习的工业缺陷检测方法及系统';
+      document.getElementById('techTheme').value = '工业质检缺陷分级';
+      document.getElementById('patentType').value = '发明';
+      document.getElementById('contactName').value = '张三';
+      document.getElementById('contactPhone').value = '13800138000';
+      document.getElementById('contactEmail').value = 'zhangsan@example.com';
+      document.getElementById('techBackground').value = '工业产品表面缺陷检测是制造业质量控制的关键环节。传统检测方法主要依赖人工目视检查或基于规则的机器视觉系统，存在效率低、一致性差等问题。近年来，基于深度学习的自动检测技术得到广泛应用，但在小样本、高分辨率场景下仍面临挑战。';
+      document.getElementById('priorArt').value = '现有技术1：基于CNN的通用缺陷检测网络（如ResNet+SSD），采用固定感受野的卷积核提取特征，对细长型缺陷（如划痕）检测效果不佳。\n现有技术2：基于注意力机制的检测方法（如YOLOv8+CBAM），通过全局注意力增强特征表达，但计算量大、实时性差。';
+      document.getElementById('priorArtDefects').value = '1. 固定感受野无法自适应缺陷尺度，细长缺陷漏检率高；\n2. 全局注意力机制计算复杂度高，难以满足产线实时检测要求（<100ms/帧）；\n3. 小样本场景下模型泛化能力差，需大量标注数据。';
+      document.getElementById('problemToSolve').value = '针对现有工业缺陷检测技术在面对细长型缺陷时漏检率高、以及全局注意力机制计算开销大的问题，提供一种自适应感受野的轻量级缺陷检测方法，在保证实时性的同时提升细长缺陷检出率。';
+      document.getElementById('techSolution').value = '本发明提出一种基于可变形卷积与通道-空间双注意力机制的缺陷检测系统，包括以下模块：\n\n1. 图像采集与预处理模块：获取工业产品表面图像，进行去噪、归一化和尺寸统一；\n2. 自适应特征提取模块：采用可变形卷积网络（Deformable ConvNets）替代标准卷积，使感受野能够根据缺陷形状自适应调整，增强对细长、不规则缺陷的特征捕获能力；\n3. 轻量级注意力增强模块：设计通道-空间双分支注意力（CS-Dual Attention），仅在关键特征层引入，避免全局注意力的冗余计算；\n4. 多尺度融合检测模块：采用特征金字塔（FPN）结构融合多尺度特征，通过Anchor-free检测头输出缺陷类别和位置；\n5. 结果输出模块：输出缺陷类别、置信度、位置坐标，并触发分级告警。\n\n工作流程：输入图像 → 预处理 → 自适应特征提取 → 注意力增强 → 多尺度融合 → 检测输出。';
+      document.getElementById('keyParams').value = '可变形卷积偏移量学习率：0.01；\n注意力模块压缩比：16；\n输入图像分辨率：2048×2048；\n检测帧率：≥15 FPS；\n细长缺陷最小检出宽度：3像素。';
+      document.getElementById('advantages').value = '1. 细长缺陷检出率提升：通过可变形卷积自适应调整感受野，划痕类缺陷检出率从72%提升至94%；\n2. 实时性保障：轻量级注意力模块减少约60%计算量，单帧处理时间从150ms降至85ms；\n3. 小样本适应：可变形卷积的局部特征学习能力降低对大数据量的依赖，仅需500张标注样本即可达到可用精度；\n4. 部署灵活：模型参数量控制在10M以内，支持边缘设备部署。';
+      document.getElementById('keyPoints').value = '本发明的技术关键点在于：\n1. 可变形卷积与缺陷检测任务的结合方式——通过偏移量学习使感受野自适应缺陷形态；\n2. 通道-空间双分支注意力的轻量化设计——仅在FPN特征融合层引入，平衡精度与速度；\n3. 多尺度Anchor-free检测头的参数设计——无需预设Anchor，适应不同尺度缺陷。';
+      document.getElementById('protectionPoints').value = '核心保护点（必须）：\n- 基于可变形卷积的自适应感受野特征提取方法；\n- 通道-空间双分支轻量化注意力模块的结构设计；\n\n重要保护点（优选）：\n- 多尺度Anchor-free检测头的实现方式；\n- 整体系统的模块连接与数据流设计；\n\n一般保护点（扩展）：\n- 预处理参数配置、告警分级规则等。';
+      document.getElementById('embodiment').value = '实施例1：金属板材表面缺陷检测\n\n实施环境：工业相机（500万像素）+ 环形光源 + NVIDIA Jetson边缘计算设备\n\n实施步骤：\n1. 图像采集：相机以15fps采集金属板材表面图像，分辨率为2048×2048；\n2. 预处理：对图像进行高斯去噪（核大小3×3）和亮度归一化；\n3. 特征提取：通过可变形卷积骨干网络提取多层级特征，其中可变形卷积的偏移量由网络自动学习，适应划痕、凹坑等不同形态；\n4. 注意力增强：在P3、P4、P5特征层引入CS-Dual Attention模块，压缩比为16；\n5. 多尺度检测：FPN融合三层特征，Anchor-free检测头输出缺陷类别框和置信度；\n6. 结果判定：置信度≥0.85的检测结果标记为缺陷，按面积分级为A/B/C三类告警。\n\n测试结果：在500张测试样本上，平均检出率94.3%，误检率2.1%，单帧处理时间82ms。';
+      document.getElementById('techEffects').value = '实施本发明后，工业缺陷检测系统可实现：\n- 细长缺陷（划痕、裂纹）检出率≥94%；\n- 单帧处理时间≤100ms（满足产线实时要求）；\n- 小样本场景下（500张标注）mAP@0.5≥0.88；\n- 模型可部署至边缘设备，降低云端依赖。';
+      document.getElementById('figures').value = '图1：系统整体架构图\n图2：可变形卷积感受野自适应示意图\n图3：CS-Dual Attention模块结构图\n图4：多尺度检测流程图';
+    }
+
+    function getVal(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function generateDocx() {
+      const progress = document.getElementById('progress');
+      progress.style.display = 'block';
+
+      try {
+        const docx = window.docx;
+        const { Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer, UnderlineType } = docx;
+
+        const children = [];
+
+        // 辅助函数
+        function addTitle(text, level) {
+          children.push(new Paragraph({
+            text: text,
+            heading: level,
+            spacing: { before: 240, after: 120 }
+          }));
+        }
+
+        function addText(text, options = {}) {
+          children.push(new Paragraph({
+            children: [new TextRun({ text, ...options })],
+            spacing: { before: 60, after: 60 },
+            indent: options.indent ? { firstLine: 480 } : undefined
+          }));
+        }
+
+        function addBoldLabel(label, text) {
+          children.push(new Paragraph({
+            children: [
+              new TextRun({ text: label, bold: true }),
+              new TextRun({ text: ' ' + text })
+            ],
+            spacing: { before: 80, after: 80 }
+          }));
+        }
+
+        function addMultiLine(text) {
+          const lines = text.split('\n').filter(l => l.trim());
+          lines.forEach(line => {
+            children.push(new Paragraph({
+              children: [new TextRun({ text: line })],
+              spacing: { before: 40, after: 40 },
+              indent: { firstLine: 480 }
+            }));
+          });
+          if (lines.length === 0) {
+            children.push(new Paragraph({ text: '' }));
+          }
+        }
+
+        // ===== 文档头部 =====
+        children.push(new Paragraph({
+          text: '技术交底书',
+          heading: HeadingLevel.TITLE,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 240 }
+        }));
+
+        // 案件信息表格
+        addBoldLabel('案件名称：', getVal('caseName') || '[待填写]');
+        addBoldLabel('专利类型：', getVal('patentType') || '[待填写]');
+        addBoldLabel('技术主题：', getVal('techTheme') || '[待填写]');
+
+        children.push(new Paragraph({
+          children: [new TextRun({ text: '技术联系人：', bold: true })],
+          spacing: { before: 120, after: 60 }
+        }));
+        addText('姓名：' + (getVal('contactName') || '[待填写]'));
+        addText('电话：' + (getVal('contactPhone') || '[待填写]'));
+        addText('邮箱：' + (getVal('contactEmail') || '[待填写]'));
+
+        children.push(new Paragraph({
+          children: [new TextRun({ text: '' })],
+          spacing: { before: 200 },
+          border: { bottom: { color: 'auto', space: 1, style: 'single', size: 6 } }
+        }));
+
+        // ===== 注意事项 =====
+        addTitle('注意事项', HeadingLevel.HEADING_2);
+        addText('（1）交底书应使代理人能看懂，尤其是背景技术和详细技术方案，一定要写得全面、清楚、完整；');
+        addText('（2）技术的公开程度，应以本领域普通技术人员不需付出创造性劳动即可进行实施为准。');
+        addText('（3）在与代理人沟通时，对于代理人咨询的技术问题，应给予回答并认真讲解，并且按要求及时正确地补充相应技术材料。');
+
+        // ===== 第一章 =====
+        addTitle('一、现有技术背景及存在的问题', HeadingLevel.HEADING_2);
+
+        addTitle('1.1 相关技术背景', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('techBackground') || '[待填写]');
+
+        addTitle('1.2 现有技术方案', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('priorArt') || '[待填写]');
+
+        addTitle('1.3 现有技术存在的缺点', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('priorArtDefects') || '[待填写]');
+
+        // ===== 第二章 =====
+        addTitle('二、本发明要解决的技术问题', HeadingLevel.HEADING_2);
+        addMultiLine(getVal('problemToSolve') || '[待填写]');
+
+        // ===== 第三章 =====
+        addTitle('三、本发明技术方案的详细阐述', HeadingLevel.HEADING_2);
+
+        addTitle('3.1 背景', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('techBackground') ? '参见1.1节技术背景。' : '[待填写]');
+
+        addTitle('3.2 系统框图', HeadingLevel.HEADING_3);
+        addText('[请在此处插入系统框图，建议用 mermaid 或绘图工具绘制后粘贴图片]');
+
+        addTitle('3.3 模块功能说明', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('techSolution') || '[待填写]');
+
+        addTitle('3.4 系统流程说明', HeadingLevel.HEADING_3);
+        addText('[请在此处插入流程图，建议用 mermaid 或绘图工具绘制后粘贴图片]');
+
+        addTitle('3.5 关键技术参数', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('keyParams') || '[待填写]');
+
+        // ===== 第四章 =====
+        addTitle('四、与现有技术相比的优点', HeadingLevel.HEADING_2);
+        addMultiLine(getVal('advantages') || '[待填写]');
+
+        // ===== 第五章 =====
+        addTitle('五、技术关键点和欲保护点', HeadingLevel.HEADING_2);
+
+        addTitle('5.1 技术关键点', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('keyPoints') || '[待填写]');
+
+        addTitle('5.2 欲保护的技术点', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('protectionPoints') || '[待填写]');
+
+        // ===== 第六章 =====
+        addTitle('六、实施例与技术效果', HeadingLevel.HEADING_2);
+
+        addTitle('6.1 具体实施方式', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('embodiment') || '[待填写]');
+
+        addTitle('6.2 预期技术效果', HeadingLevel.HEADING_3);
+        addMultiLine(getVal('techEffects') || '[待填写]');
+
+        // ===== 附图 =====
+        addTitle('七、附图说明', HeadingLevel.HEADING_2);
+        addMultiLine(getVal('figures') || '[待填写]');
+
+        // 创建文档
+        const doc = new Document({
+          sections: [{
+            properties: {
+              page: {
+                margin: {
+                  top: 1440,    // 1 inch
+                  right: 1440,
+                  bottom: 1440,
+                  left: 1440,
+                }
+              }
+            },
+            children: children
+          }]
+        });
+
+        // 生成文件名
+        const caseName = getVal('caseName') || '技术交底书';
+        const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+        const safeName = caseName.replace(/[\\/:*?"<>|]/g, '').slice(0, 80);
+        const fileName = `${safeName}_${timestamp}.docx`;
+
+        Packer.toBlob(doc).then(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          progress.style.display = 'none';
+          alert(`已生成：${fileName}`);
+        }).catch(err => {
+          progress.style.display = 'none';
+          alert('生成失败：' + err.message);
+        });
+
+      } catch (err) {
+        progress.style.display = 'none';
+        alert('发生错误：' + err.message);
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
